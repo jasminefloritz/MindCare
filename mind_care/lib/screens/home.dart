@@ -7,7 +7,6 @@ import 'package:mind_care/screens/analytics.dart';
 import 'package:mind_care/screens/notes.dart';
 import 'package:mind_care/screens/profile.dart';
 import 'package:mind_care/screens/relaxation_screen1.dart';
-import '../calendar_state.dart'; // global state
 
 class Home extends StatefulWidget {
   final String userName;
@@ -37,7 +36,7 @@ class _HomeState extends State<Home> {
           borderRadius: BorderRadius.circular(14),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withOpacity(0.1),
+              color: Colors.black.withAlpha(1),
               blurRadius: 8,
               spreadRadius: 1,
               offset: const Offset(0, 4),
@@ -54,9 +53,12 @@ class _HomeState extends State<Home> {
         child: TextButton(
           onPressed: () {
             Navigator.push(
-              context,
-              MaterialPageRoute(builder: (_) => EntryAct()),
-            );
+  context,
+  MaterialPageRoute(
+    builder: (_) => const Entry(selectedEmoji: null),
+  ),
+);
+
           },
           style: TextButton.styleFrom(foregroundColor: Colors.blue),
           child: const Text(
@@ -367,9 +369,17 @@ class _EmojiChoiceState extends State<EmojiChoice> {
     return GestureDetector(
       onTapDown: (_) => setState(() => scale = 1.2),
       onTapUp: (_) {
-        setState(() => scale = 1.0);
-        Navigator.push(context, MaterialPageRoute(builder: (_) => EntryAct()));
-      },
+  setState(() => scale = 1.0);
+  Navigator.push(
+    context,
+    MaterialPageRoute(
+      builder: (_) => Entry(
+        selectedEmoji: widget.emoji,
+      ),
+    ),
+  );
+},
+
       onTapCancel: () => setState(() => scale = 1.0),
       child: AnimatedScale(
         scale: scale,

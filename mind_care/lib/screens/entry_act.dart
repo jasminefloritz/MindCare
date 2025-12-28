@@ -1,8 +1,12 @@
+import 'dart:io';
+import 'package:image_picker/image_picker.dart';
+// import 'package:mind_care/db/db_helper.dart';
 import 'package:flutter/material.dart';
+import 'package:mind_care/screens/lib/db/db_helper.dart';
 
 class EntryAct extends StatefulWidget {
-  const EntryAct({super.key});
-
+  final String? emoji;
+  const EntryAct({super.key, this.emoji});
   @override
   State<EntryAct> createState() => _EntryActState();
 }
@@ -10,6 +14,26 @@ class EntryAct extends StatefulWidget {
 class _EntryActState extends State<EntryAct> {
   // TRACK SELECTED ACTIVITIES
   final Set<String> selectedActivities = {};
+  final TextEditingController noteController = TextEditingController();
+  File? imageFile;
+  String selectedEmoji = "🙂";
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.emoji != null) {
+      selectedEmoji = widget.emoji!;
+    }
+  }
+
+  Future<void> pickImage() async {
+    final picked = await ImagePicker().pickImage(source: ImageSource.gallery);
+    if (picked != null) {
+      setState(() {
+        imageFile = File(picked.path);
+      });
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -29,9 +53,15 @@ class _EntryActState extends State<EntryAct> {
         padding: const EdgeInsets.all(20),
         child: Column(
           children: [
+            Center(
+              child: Text(selectedEmoji, style: const TextStyle(fontSize: 48)),
+            ),
+            const SizedBox(height: 10),
+
             /// ------------------------------------------------
             /// WHITE ACTIVITY CARD
             /// ------------------------------------------------
+            ///
             Container(
               padding: const EdgeInsets.all(20),
               decoration: BoxDecoration(
@@ -108,9 +138,10 @@ class _EntryActState extends State<EntryAct> {
                       ),
                     ],
                   ),
-                  child: const TextField(
+                  child: TextField(
+                    controller: noteController,
                     maxLines: 3,
-                    decoration: InputDecoration(
+                    decoration: const InputDecoration(
                       hintText: "Add note...",
                       border: InputBorder.none,
                     ),
@@ -132,11 +163,27 @@ class _EntryActState extends State<EntryAct> {
                   style: TextStyle(fontWeight: FontWeight.w600, fontSize: 20),
                 ),
                 const SizedBox(height: 10),
+
+                // 👇 PUT IT HERE (image preview)
+                if (imageFile != null)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 10),
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(12),
+                      child: Image.file(
+                        imageFile!,
+                        height: 120,
+                        width: double.infinity,
+                        fit: BoxFit.cover,
+                      ),
+                    ),
+                  ),
+
                 SizedBox(
                   width: double.infinity,
                   height: 52,
                   child: ElevatedButton(
-                    onPressed: () {},
+                    onPressed: pickImage, // make sure this is connected
                     style: ElevatedButton.styleFrom(
                       backgroundColor: Colors.blue.shade300,
                       shape: RoundedRectangleBorder(
@@ -165,7 +212,19 @@ class _EntryActState extends State<EntryAct> {
               width: double.infinity,
               height: 52,
               child: ElevatedButton(
-                onPressed: () {},
+                onPressed: () async {
+                  final data = {
+                    "emoji": selectedEmoji,
+                    "activities": selectedActivities.join(","),
+                    "note": noteController.text,
+                    "imagePath": imageFile?.path,
+                    "date": DateTime.now().toIso8601String(),
+                  };
+
+                  await DBHelper.insertEntry(data);
+                  Navigator.pop(context);
+                },
+
                 style: ElevatedButton.styleFrom(
                   backgroundColor: Colors.blue,
                   shape: RoundedRectangleBorder(

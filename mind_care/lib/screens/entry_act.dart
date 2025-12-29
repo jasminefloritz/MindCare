@@ -1,6 +1,5 @@
 import 'dart:io';
 import 'package:image_picker/image_picker.dart';
-// import 'package:mind_care/db/db_helper.dart';
 import 'package:flutter/material.dart';
 import 'package:mind_care/screens/lib/db/db_helper.dart';
 

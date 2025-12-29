@@ -53,12 +53,11 @@ class _HomeState extends State<Home> {
         child: TextButton(
           onPressed: () {
             Navigator.push(
-  context,
-  MaterialPageRoute(
-    builder: (_) => const Entry(selectedEmoji: null),
-  ),
-);
-
+              context,
+              MaterialPageRoute(
+                builder: (_) => const Entry(selectedEmoji: null),
+              ),
+            );
           },
           style: TextButton.styleFrom(foregroundColor: Colors.blue),
           child: const Text(
@@ -369,16 +368,12 @@ class _EmojiChoiceState extends State<EmojiChoice> {
     return GestureDetector(
       onTapDown: (_) => setState(() => scale = 1.2),
       onTapUp: (_) {
-  setState(() => scale = 1.0);
-  Navigator.push(
-    context,
-    MaterialPageRoute(
-      builder: (_) => Entry(
-        selectedEmoji: widget.emoji,
-      ),
-    ),
-  );
-},
+        setState(() => scale = 1.0);
+        Navigator.push(
+          context,
+          MaterialPageRoute(builder: (_) => Entry(selectedEmoji: widget.emoji)),
+        );
+      },
 
       onTapCancel: () => setState(() => scale = 1.0),
       child: AnimatedScale(
